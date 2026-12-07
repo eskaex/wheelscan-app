@@ -165,7 +165,7 @@ with right:
                              "Keyakinan": pct(p.max()),
                              "Sama dengan model terpilih": "ya" if c == top else "tidak"})
             st.dataframe(pd.DataFrame(rows), hide_index=True)
-            st.caption("Keyakinan Naive Bayes sering terlihat sangat tinggi walau salah.")
+            st.caption("Keyakinan Naive Bayes sering terlihat sangat tinggi walau terkadang salah.")
 
         st.image(rgb, width=96, caption=f"Setelah diproses: {IMG_SIZE}×{IMG_SIZE}, {N_FEATURES} fitur")
 
