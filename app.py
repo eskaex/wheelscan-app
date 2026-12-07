@@ -18,9 +18,7 @@ from features import CLASSES, DISPLAY_EN, DISPLAY_ID, IMG_SIZE, N_FEATURES, extr
 
 ROOT = Path(__file__).parent
 MODELS = ROOT / "models"
-EXAMPLES = ROOT / "examples"
 ORDER = ["SVM", "kNN", "Naive Bayes", "CNN"]
-NO_EXAMPLE = "(tidak memakai contoh)"
 NO_MODEL = "(tidak ditampilkan)"
 
 st.set_page_config(page_title="WheelScan", page_icon="🚗", layout="wide")
@@ -84,7 +82,7 @@ def predict(img):
 
 
 def pct(p):
-    return f"{round(100 * p)}%"
+    return f"{100 * p:.1f}%"
 
 
 def top3(p):
@@ -121,11 +119,6 @@ left, right = st.columns(2, gap="large")
 
 with left:
     up = st.file_uploader("Foto kendaraan", type=["jpg", "jpeg", "png", "webp", "bmp"])
-    examples = sorted(EXAMPLES.glob("*.jpg")) if EXAMPLES.exists() else []
-    choice = NO_EXAMPLE
-    if examples:
-        choice = st.selectbox("Atau pilih contoh foto", [NO_EXAMPLE] + [p.stem for p in examples],
-                              format_func=lambda s: s if s == NO_EXAMPLE else f"{DISPLAY_EN[s]} ({DISPLAY_ID[s]})")
     img = None
     if up is not None:
         try:
@@ -133,14 +126,12 @@ with left:
             img.load()
         except Exception:
             st.error("File ini tidak bisa dibuka sebagai foto. Coba file JPG atau PNG lain.")
-    elif choice != NO_EXAMPLE:
-        img = Image.open(EXAMPLES / f"{choice}.jpg")
     if img is not None:
         st.image(img.convert("RGB"), caption="Foto yang diperiksa")
 
 with right:
     if img is None:
-        st.info("Unggah foto satu kendaraan atau pilih contoh. Hasil prediksi muncul di sini.")
+        st.info("Unggah foto satu kendaraan. Hasil prediksi muncul di sini.")
     else:
         with st.spinner("Menghitung fitur dan menebak..."):
             rgb, probs = predict(img)
