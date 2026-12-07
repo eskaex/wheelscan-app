@@ -1,0 +1,39 @@
+{
+  "best_model": "SVM",
+  "selection_rule": "model klasik dengan macro-F1 validasi tertinggi; CNN hanya pembanding",
+  "classes": [
+    "airplane",
+    "bicycle",
+    "boat",
+    "bus",
+    "car",
+    "motorcycle",
+    "train",
+    "truck"
+  ],
+  "n_features": 1863,
+  "models": {
+    "SVM": "svm.joblib",
+    "kNN": "knn.joblib",
+    "Naive Bayes": "nb.joblib",
+    "CNN": "cnn.npz"
+  },
+  "metrics": {
+    "SVM": {
+      "val_macro_f1": 0.6568,
+      "test_macro_f1": 0.6337
+    },
+    "Naive Bayes": {
+      "val_macro_f1": 0.4721,
+      "test_macro_f1": 0.4572
+    },
+    "CNN": {
+      "val_macro_f1": 0.8242,
+      "test_macro_f1": 0.7985
+    },
+    "kNN": {
+      "val_macro_f1": 0.5185,
+      "test_macro_f1": 0.4953
+    }
+  }
+}
