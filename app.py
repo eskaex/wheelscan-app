@@ -21,6 +21,7 @@ MODELS = ROOT / "models"
 EXAMPLES = ROOT / "examples"
 ORDER = ["SVM", "kNN", "Naive Bayes", "CNN"]
 NO_EXAMPLE = "(tidak memakai contoh)"
+NO_MODEL = "(tidak ditampilkan)"
 
 st.set_page_config(page_title="WheelScan", page_icon="🚗", layout="wide")
 
@@ -86,6 +87,12 @@ def pct(p):
     return f"{round(100 * p)}%"
 
 
+def top3(p):
+    for i in np.argsort(p)[::-1][:3]:
+        c = CLASSES[i]
+        st.progress(float(p[i]), text=f"{DISPLAY_EN[c]} ({DISPLAY_ID[c]}): {pct(p[i])}")
+
+
 def about_md():
     lines = ["| Model | macro-F1 validasi | macro-F1 uji |", "|---|---|---|"]
     for m in ORDER:
@@ -147,10 +154,15 @@ with right:
         if conf < 0.5:
             st.caption("Keyakinan rendah. Coba foto yang kendaraannya terlihat penuh dan tidak terhalang.")
 
-        st.markdown("**Tiga kemungkinan teratas**")
-        for i in order[:3]:
-            c = CLASSES[i]
-            st.progress(float(p_best[i]), text=f"{DISPLAY_EN[c]} ({DISPLAY_ID[c]}): {pct(p_best[i])}")
+        st.markdown(f"**Tiga kemungkinan teratas ({BEST})**")
+        top3(p_best)
+
+        others = [m for m in ORDER if m in probs and m not in (BEST, "CNN")]
+        if others:
+            other = st.selectbox("Lihat tiga kemungkinan teratas model lain", [NO_MODEL] + others)
+            if other != NO_MODEL:
+                st.markdown(f"**Tiga kemungkinan teratas ({other})**")
+                top3(probs[other])
 
         if len(probs) > 1:
             st.markdown("**Perbandingan semua model**")
