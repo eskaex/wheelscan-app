@@ -1,9 +1,5 @@
 """
 Ekstraksi fitur WheelScan.
-
-Dipakai oleh skrip training DAN aplikasi, supaya foto yang diunggah diolah
-persis sama dengan foto latih.
-
 Satu foto 128x128 -> 1863 angka:
   Warna        57  = histogram HSV (16+16+16) + momen warna H,S,V (mean, std, skew)
   Tekstur      34  = GLCM (6 properti x 4 arah) + histogram LBP uniform (10)
@@ -26,7 +22,6 @@ HOG_ORIENT, HOG_CELL, HOG_BLOCK = 9, 16, 2
 
 
 def preprocess(img):
-    """PIL.Image / array apa pun -> array uint8 RGB 128x128."""
     if not isinstance(img, Image.Image):
         img = Image.fromarray(np.asarray(img))
     img = img.convert("RGB").resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
@@ -108,7 +103,6 @@ def feature_names():
 
 N_FEATURES = 1863
 
-# Label kelas (urutan tetap). Nama Indonesia untuk tampilan aplikasi.
 CLASSES = ["airplane", "bicycle", "boat", "bus", "car", "motorcycle", "train", "truck"]
 DISPLAY_EN = {"airplane": "Airplane", "bicycle": "Bicycle", "boat": "Boat", "bus": "Bus",
               "car": "Car", "motorcycle": "Motorcycle", "train": "Train", "truck": "Truck"}
@@ -116,7 +110,6 @@ DISPLAY_ID = {"airplane": "pesawat", "bicycle": "sepeda", "boat": "kapal", "bus"
               "car": "mobil", "motorcycle": "motor", "train": "kereta", "truck": "truk"}
 
 
-# Versi fitur: ganti angka ini kalau isi fitur diubah, supaya cache tabel fitur dibuat ulang.
 FEATURE_VERSION = 1
 
 
@@ -129,17 +122,10 @@ def feature_group(name):
     return "bentuk/tepi"
 
 
-# ---------- transformer preprocessing (dipakai di Pipeline; harus ada di modul ini
-# supaya model joblib bisa dibuka oleh aplikasi) ----------
 from sklearn.base import BaseEstimator, TransformerMixin  # noqa: E402
 
 
 class QuantileClipper(BaseEstimator, TransformerMixin):
-    """Penanganan outlier: nilai tiap fitur dipotong ke kuantil [lower, upper] data latih.
-
-    Batas dihitung hanya dari data latih (fit), lalu dipakai apa adanya untuk data
-    validasi/uji/aplikasi, jadi tidak ada kebocoran informasi.
-    """
 
     def __init__(self, lower=0.01, upper=0.99):
         self.lower = lower
