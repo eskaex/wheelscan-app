@@ -1,9 +1,3 @@
-"""
-WheelScan: unggah foto kendaraan -> tebakan jenis kendaraan (Streamlit).
-
-Jalankan lokal:            streamlit run app.py
-Streamlit Community Cloud: otomatis (Main file path: app.py)
-"""
 import io
 import json
 from pathlib import Path
@@ -24,9 +18,7 @@ NO_MODEL = "(tidak ditampilkan)"
 st.set_page_config(page_title="WheelScan", page_icon="🚗", layout="wide")
 
 
-# ---------- load model (sekali per server) ----------
 def parts_of(path):
-    """Bagian file model (svm.joblib.part00, .part01, ...) yang dipecah compare.py agar muat di GitHub."""
     return sorted(path.parent.glob(path.name + ".part*"))
 
 
@@ -44,10 +36,10 @@ def load_models():
         path = MODELS / fname
         if not path.exists() and not parts_of(path):
             continue
-        if name == "CNN" and path.suffix == ".npz":   # versi aplikasi: NumPy, tanpa torch
+        if name == "CNN" and path.suffix == ".npz":   
             from cnn_infer import NumpyCNN
             models[name] = NumpyCNN(path)
-        elif name == "CNN":                            # cnn.pt saat dijalankan dari folder training
+        elif name == "CNN":                            
             try:
                 from cnn import CNNPredictor
                 models[name] = CNNPredictor(path)
@@ -75,7 +67,6 @@ def proba_of(name, rgb, feats):
 
 
 def predict(img):
-    """PIL.Image -> (foto 128x128, {model: probabilitas 8 kelas})."""
     rgb = preprocess(img)
     feats = extract_features(rgb)
     return rgb, {m: proba_of(m, rgb, feats) for m in ORDER if m in models}
@@ -106,7 +97,6 @@ def about_md():
             "dan pesawat. Paling cocok untuk foto dengan satu kendaraan yang terlihat jelas.")
 
 
-# ---------- tampilan ----------
 st.title("WheelScan")
 st.caption("Unggah foto kendaraan, WheelScan menebak jenisnya.")
 
