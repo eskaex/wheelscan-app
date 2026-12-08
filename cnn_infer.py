@@ -1,13 +1,7 @@
-"""CNN pembanding untuk aplikasi, hanya dengan NumPy (tanpa torch, supaya aplikasi ringan).
-
-Bobot dari cnn.export_numpy (cnn.pt -> cnn.npz). Forward pass sama dengan cnn.WheelScanCNN mode eval:
-8 konvolusi 3x3 (BatchNorm sudah dilebur) + ReLU, max pool tiap 2 konvolusi, global average pool, linear.
-"""
 import numpy as np
 
 
 def _conv3x3(x, w, b):
-    """x (C,H,W), w (O,C,3,3), padding 1 -> (O,H,W)."""
     c, h, wd = x.shape
     p = np.pad(x, ((0, 0), (1, 1), (1, 1)))
     cols = np.lib.stride_tricks.sliding_window_view(p, (3, 3), axis=(1, 2))   # (C,H,W,3,3)
