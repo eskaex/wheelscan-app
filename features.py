@@ -76,8 +76,7 @@ def shape_edge_features(gray_f):
 
 
 def extract_features(rgb):
-    """rgb: uint8 (128,128,3) hasil preprocess() -> vektor float32 (1863,)."""
-    gray_f = rgb2gray(rgb)                     # 0..1
+    gray_f = rgb2gray(rgb)                    
     gray_u8 = (gray_f * 255).astype(np.uint8)
     return np.concatenate([
         color_features(rgb),
@@ -114,7 +113,6 @@ FEATURE_VERSION = 1
 
 
 def feature_group(name):
-    """Nama kolom -> kelompok fitur (warna / tekstur / bentuk-tepi)."""
     if name.startswith("warna"):
         return "warna"
     if name.startswith("tekstur"):
@@ -122,7 +120,7 @@ def feature_group(name):
     return "bentuk/tepi"
 
 
-from sklearn.base import BaseEstimator, TransformerMixin  # noqa: E402
+from sklearn.base import BaseEstimator, TransformerMixin 
 
 
 class QuantileClipper(BaseEstimator, TransformerMixin):
